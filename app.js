@@ -1,4 +1,21 @@
 // ==========================================
+// 0. ربط Firebase Firestore لمشروع sayarto2
+// ==========================================
+const firebaseConfig = {
+  apiKey: "AIzaSyACf1t3I0vpL4Ktn2QS6ccWL7Z4wwGmuFY",
+  authDomain: "sayarto2.firebaseapp.com",
+  projectId: "sayarto2",
+  storageBucket: "sayarto2.firebasestorage.app",
+  messagingSenderId: "962381873769",
+  appId: "1:962381873769:web:18847772fe39b3648c18f8",
+  measurementId: "G-1YT0XRPNMQ"
+};
+
+if (typeof firebase !== "undefined" && !firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+const firestoreDB = typeof firebase !== "undefined" ? firebase.firestore() : null;
+// ==========================================
 // 1. إدارة المظهر الفاتح والداكن + اللوغو + تكبير الصور
 // ==========================================
 function applySavedTheme() {
