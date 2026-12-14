@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SAYARTO & BAYTO | سيارتو وبيتو</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen antialiased selection:bg-[#c94717] selection:text-white">
+
+    <!-- 1. الشريط العلوي المستقل -->
+    <header class="sticky top-0 z-40 w-full glass-panel-strong border-b border-black/10 dark:border-white/10 shadow-lg">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <a href="#" onclick="switchMarket('cars')" class="flex items-center gap-2.5 sm:gap-3 shrink-0 group min-w-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#0f172a] border border-[#c94717]/60 flex items-center justify-center overflow-hidden shadow-md group-hover:scale-105 transition-transform shrink-0">
+                    <img id="brandLogoImg"
+                         src="sayarto123.png"
+                         data-alt-src="C:\Users\User\OneDrive\Desktop\sayarto\sayarto123.png"
+                         alt="SAYARTO & BAYTO"
+                         class="w-full h-full object-cover"
+                         onerror="handleLogoError(this)">
+                    <span id="brandLogoFallback" class="hidden font-en font-black text-base text-[#c94717]">SB</span>
+                </div>
+                <div class="truncate">
+                    <div class="font-en font-extrabold text-xs sm:text-base tracking-tight leading-none truncate">
+                        SAYARTO <span class="text-[#c94717]">&</span> BAYTO
+                    </div>
+                    <div class="text-[10px] sm:text-[11px] font-bold opacity-65 mt-0.5">سيارتو وبيتو</div>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <button onclick="toggleTheme()" title="تبديل المظهر الفاتح / الداكن" class="glass-icon-btn w-9 h-9 rounded-full nav-pill flex items-center justify-center text-sm shrink-0">
+                    <i id="themeIcon" class="fa-solid fa-moon"></i>
+                </button>
+
+                <div class="relative z-50">
+                    <button onclick="toggleUserNotifications()" title="إشعاراتي" class="glass-icon-btn w-9 h-9 rounded-full nav-pill flex items-center justify-center text-sm relative shrink-0 overflow-visible">
+                        <i class="fa-regular fa-bell"></i>
+                        <span id="userNotifBadge" class="notif-badge-top hidden">0</span>
+                    </button>
+                    <div id="userNotifDropdown" class="hidden fixed sm:absolute left-3 right-3 sm:right-auto sm:left-0 mt-2 sm:w-80 glass-panel-strong rounded-3xl p-4 z-[95] border border-[#c94717]/30 shadow-2xl">
+                        <div class="flex items-center justify-between pb-2 mb-2 border-b border-black/10 dark:border-white/10">
+                            <span class="text-xs font-black">إشعارات الحساب</span>
+                            <button onclick="markAllUserNotifsRead()" class="text-[11px] font-bold text-[#c94717]">تحديد كمقروء</button>
+                        </div>
+                        <div id="userNotifList" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+                    </div>
+                </div>
+
+                <div id="userStatusArea">
+                    <button onclick="openUserAuthModal('login')" class="login-cta-btn nav-pill px-3 sm:px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 sm:gap-2">
+                        <i class="fa-regular fa-user text-[#c94717] transition-transform duration-300"></i>
+                        <span>تسجيل الدخول</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. شريط التنقل الرئيسي -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-2.5">
+        <nav id="liquidMainNav" class="liquid-glass-nav relative grid grid-cols-5 gap-1 sm:gap-2 p-1.5 rounded-2xl sm:rounded-full glass-panel-strong border border-[#c94717]/20">
+            <div id="liquidNavIndicator" class="liquid-nav-lens"></div>
+            <button id="navCars" onclick="switchMarket('cars')" class="main-nav-item active relative z-10 py-2 px-1 sm:px-4 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-car text-[11px] sm:text-xs"></i>
+                <span>السيارات</span>
+            </button>
+            <button id="navRealEstate" onclick="switchMarket('realestate')" class="main-nav-item relative z-10 py-2 px-1 sm:px-4 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-building text-[11px] sm:text-xs"></i>
+                <span>العقارات</span>
+            </button>
+            <button id="navAdd" onclick="openAddModal()" class="main-nav-item featured-add-pill relative z-10 py-2 px-1 sm:px-4 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 transition">
+                <i class="fa-solid fa-circle-plus text-xs"></i>
+                <span>+ إضافة عرض</span>
+            </button>
+            <button id="navServices" onclick="showSection('services')" class="main-nav-item relative z-10 py-2 px-1 sm:px-4 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-wrench text-[11px] sm:text-xs"></i>
+                <span>المهن</span>
+            </button>
+            <button id="navTips" onclick="showSection('tips')" class="main-nav-item relative z-10 py-2 px-1 sm:px-4 rounded-xl sm:rounded-full text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-regular fa-lightbulb text-[11px] sm:text-xs"></i>
+                <span>نصائح</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- 3. إشعار الترحيب -->
+    <div id="welcomeToastPopup" class="hidden fixed bottom-4 left-3 right-3 sm:left-6 sm:right-auto sm:max-w-md z-[90] toast-slide-in">
+        <div class="glass-panel-strong rounded-3xl p-4 border border-[#c94717]/45 shadow-2xl space-y-2.5">
+            <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-2xl brand-accent-bg flex items-center justify-center shrink-0 shadow">
+                        <i class="fa-solid fa-sparkles text-sm"></i>
+                    </span>
+                    <div>
+                        <div class="text-xs font-black text-[#c94717]">أهلاً بك في سيارتو وبيتو</div>
+                        <p class="text-[11px] opacity-85 leading-relaxed mt-0.5">
+                            سجّل حسابك مجاناً لتتمتع بنشر العروض وحجز الإعلانات واستلام التنبيهات الفورية.
+                        </p>
+                    </div>
+                </div>
+                <button onclick="dismissWelcomeToast()" class="w-7 h-7 rounded-full nav-pill flex items-center justify-center text-xs shrink-0">✕</button>
+            </div>
+            <div class="flex items-center justify-end gap-2">
+                <button onclick="dismissWelcomeToast()" class="nav-pill px-3 py-1.5 rounded-full text-[11px] font-bold">تخطي</button>
+                <button onclick="dismissWelcomeToast(); openUserAuthModal('register')" class="brand-accent-bg px-4 py-1.5 rounded-full text-[11px] font-extrabold shadow">تسجيل / إنشاء حساب</button>
+            </div>
+            <div class="w-full h-1 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                <div id="welcomeToastProgress" class="h-full bg-[#c94717] toast-progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. شريط "ضع إعلانك هنا" والإعلانات (مثبت واحد بعرض واضح + شريط متحرك متكامل بلا فراغ) -->
+    <section class="max-w-7xl mx-auto px-3 sm:px-6 pt-3 space-y-2.5">
+        <button onclick="openPlaceAdModal()" class="w-full py-2.5 sm:py-3 px-4 sm:px-6 rounded-2xl brand-accent-bg shadow-lg hover:brightness-105 transition flex items-center justify-between gap-2 text-right">
+            <span class="font-black text-xs sm:text-base tracking-wide flex items-center gap-2">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span>ضع إعلانك هنا</span>
+            </span>
+            <span class="text-[11px] sm:text-xs font-extrabold bg-white/15 px-2.5 sm:px-3 py-1 rounded-full shrink-0">
+                احجز مساحتك الإعلانية الآن <i class="fa-solid fa-arrow-left mr-1"></i>
+            </span>
+        </button>
+
+        <div id="adRectShowcase" class="glass-panel rounded-2xl p-2 sm:p-3 border border-[#c94717]/20">
+            <div id="adDynamicLayout" class="flex flex-row items-stretch gap-2 sm:gap-3">
+                <div id="pinnedAdBox" class="hidden w-36 sm:w-64 shrink-0"></div>
+                <div id="rotatingAdBox" class="flex-1 min-w-0"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. الواجهة ومحرك الفلترة -->
+    <section id="heroSection" class="max-w-7xl mx-auto px-3 sm:px-6 pt-3 pb-4 anim-fade-up">
+        <div class="glass-panel rounded-[1.5rem] sm:rounded-[2rem] p-3.5 sm:p-6 relative overflow-hidden hero-stage">
+            <div class="hero-slash-bg pointer-events-none"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 relative z-10">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-extrabold bg-[#c94717]/15 text-[#c94717]">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#c94717] animate-pulse"></span>
+                        منصة البيع المباشر الموثقة • SAYARTO & BAYTO
+                    </span>
+                    <h1 id="heroMainTitle" class="text-xl sm:text-3xl font-black tracking-tight mt-1">
+                        سيارتو وبيتو
+                    </h1>
+                </div>
+            </div>
+
+            <div class="relative z-10">
+                <div id="heroMediaFrame" class="w-full h-44 sm:h-64 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-white/30 dark:border-white/10 relative group bg-[#0f172a]">
+                    <img id="heroShowcaseImg" src="https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=1100&q=85" alt="Featured Showcase" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <video id="heroShowcaseVideo" class="hidden w-full h-full object-cover" autoplay muted loop playsinline></video>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none"></div>
+                    <div class="absolute bottom-2.5 right-2.5 left-2.5 flex flex-wrap items-center gap-1.5 pointer-events-none">
+                        <span class="px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-white text-[10px] font-extrabold">فحص وتدقيق الإدارة</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-white text-[10px] font-extrabold">تواصل مباشر مع المالك</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- محرك البحث والفلترة -->
+            <div class="mt-3.5 relative z-10">
+                <button type="button" onclick="toggleSearchPanel()" class="w-full glass-panel-strong hover:border-[#c94717] p-3 sm:p-3.5 rounded-2xl flex items-center justify-between gap-2 transition">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#c94717]/15 text-[#c94717] flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-sliders"></i>
+                        </span>
+                        <div class="text-right truncate">
+                            <div id="filterBoxTitle" class="text-xs sm:text-sm font-black truncate">محرك البحث والفلترة — قسم السيارات</div>
+                            <div class="text-[10px] sm:text-[11px] opacity-65 truncate">ابحث بالمحافظة، السعر (من - إلى)، والمواصفات</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#c94717]/15 text-[#c94717] font-en"><span id="resultsCountBadge">0</span> نتيجة</span>
+                        <i id="searchToggleChevron" class="fa-solid fa-chevron-down text-xs opacity-75 transition-transform duration-300"></i>
+                    </div>
+                </button>
+
+                <div id="searchCollapsibleBody" class="hidden mt-2.5 glass-panel-strong rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-[#c94717]/25 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-black/10 dark:border-white/10">
+                        <span class="text-xs font-extrabold text-[#c94717]">فلترة العروض حسب المحافظة والسعر والتفاصيل</span>
+                        <button type="button" onclick="resetFilters()" class="text-xs font-bold opacity-75 hover:opacity-100 hover:text-[#c94717] transition">
+                            <i class="fa-solid fa-rotate-right ml-1"></i> مسح الفلترة
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-extrabold opacity-75 mb-1">المحافظة</label>
+                            <select id="flt_governorate" class="glass-input w-full text-xs"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold opacity-75 mb-1">السعر من ($)</label>
+                            <input type="number" id="flt_price_min" placeholder="الأدنى" class="glass-input w-full font-en text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold opacity-75 mb-1">السعر إلى ($)</label>
+                            <input type="number" id="flt_price_max" placeholder="الأعلى" class="glass-input w-full font-en text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold opacity-75 mb-1">بحث سريع (كود أو عنوان)</label>
+                            <input type="text" id="flt_quick_query" placeholder="مثال: SHO0001 أو عنوان..." class="glass-input w-full text-xs">
+                        </div>
+                    </div>
+
+                    <div id="dynamicFiltersContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+
+                    <div id="searchActionsRow" class="flex justify-end pt-1">
+                        <button type="button" onclick="applyFilters()" class="bg-[#0f172a] dark:bg-[#c94717] text-white font-extrabold text-xs px-6 py-2.5 rounded-full shadow-lg hover:scale-[1.02] transition">
+                            تطبيق البحث (<span id="resultsCountBadgeInner" class="font-en">0</span>)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. المحتوى الرئيسي للعروض -->
+    <main id="mainMarketSection" class="max-w-7xl mx-auto px-3 sm:px-6 pb-16 space-y-6 anim-fade-up">
+
+        <!-- الشريطان المتقلبان جنباً إلى جنب (حتى في قياس الجوال) -->
+        <section id="dualSpotlightSection" class="grid grid-cols-2 gap-2.5 sm:gap-4">
+            <div class="glass-panel-strong spotlight-card-shell rounded-3xl p-2.5 sm:p-4 border border-[#c94717]/35 flex flex-col justify-between min-w-0">
+                <div class="flex items-center justify-between gap-1.5 mb-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-2 h-2 rounded-full bg-[#c94717] shrink-0"></span>
+                        <h2 class="text-xs sm:text-base font-black text-[#c94717] truncate">عروض لقطة</h2>
+                    </div>
+                    <span class="hidden sm:inline text-[10px] font-bold opacity-65">سحب أو لمس</span>
+                </div>
+                <div id="laqtaCarouselContainer" class="spotlight-viewport"></div>
+                <div id="laqtaDotsContainer" class="spotlight-dots-row"></div>
+            </div>
+
+            <div class="glass-panel-strong spotlight-card-shell rounded-3xl p-2.5 sm:p-4 border border-[#c94717]/35 flex flex-col justify-between min-w-0">
+                <div class="flex items-center justify-between gap-1.5 mb-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-2 h-2 rounded-full bg-[#c94717] shrink-0"></span>
+                        <h2 class="text-xs sm:text-base font-black truncate">أجور نشر</h2>
+                    </div>
+                    <span class="hidden sm:inline text-[10px] font-bold opacity-65">سحب أو لمس</span>
+                </div>
+                <div id="feeCarouselContainer" class="spotlight-viewport"></div>
+                <div id="feeDotsContainer" class="spotlight-dots-row"></div>
+            </div>
+        </section>
+
+        <!-- جميع العروض -->
+        <div>
+            <div class="flex items-center justify-between mb-3">
+                <h2 id="listingSectionTitle" class="text-base sm:text-2xl font-black">عروض السيارات المضاف حديثاً</h2>
+                <span class="text-[11px] sm:text-xs font-bold opacity-65">أحدث العروض المعتمدة</span>
+            </div>
+            <div id="listingsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5"></div>
+        </div>
+    </main>
+
+    <!-- 7. دليل المهن (شجرة الأب ← الابن ← الحفيد + جميع المهن + فلترة بالمحافظة) -->
+    <section id="servicesSection" class="hidden max-w-7xl mx-auto px-3 sm:px-6 py-6 anim-fade-up">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+            <div>
+                <h2 class="text-lg sm:text-2xl font-black">دليل أصحاب المهن والخدمات</h2>
+                <p class="text-xs opacity-70 mt-0.5">اختر القسم الرئيسي، واستعرض الشجرة أو جميع المهن، أو قدّم طلب إضافة مهنتك</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openUserServiceModal()" class="brand-accent-bg px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>طلب إضافة مهنة</span>
+                </button>
+
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex gap-2 p-1.5 rounded-2xl glass-panel-strong">
+                <button id="srvCatBtn_cars" onclick="switchServicesCategory('cars')" class="nav-pill active px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+                    <i class="fa-solid fa-car-wrench"></i>
+                    <span>مهن السيارات</span>
+                </button>
+                <button id="srvCatBtn_realestate" onclick="switchServicesCategory('realestate')" class="nav-pill px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+                    <i class="fa-solid fa-helmet-safety"></i>
+                    <span>مهن العقارات</span>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <select id="srv_govFilter" onchange="renderServicesAndTips()" class="glass-input text-xs py-2"></select>
+
+            </div>
+        </div>
+
+        <!-- شجرة الفئات (الأب ← الابن ← الحفيد) -->
+        <div id="servicesTreePanel" class="glass-panel rounded-3xl p-4 mb-5 space-y-3 border border-[#c94717]/20"></div>
+
+        <!-- قائمة المهن -->
+        <div id="servicesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3 sm:gap-5"></div>
+    </section>
+
+    <!-- 8. قسم النصائح -->
+    <section id="tipsSection" class="hidden max-w-7xl mx-auto px-3 sm:px-6 py-6 anim-fade-up">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+            <div>
+                <h2 class="text-lg sm:text-2xl font-black">معلومات ونصائح قبل الشراء</h2>
+                <p class="text-xs opacity-70 mt-0.5">إرشادات تقنية وعقارية من خبراء ومستخدمي سيارتو وبيتو</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openUserTipModal()" class="brand-accent-bg px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>طلب إضافة نصيحة</span>
+                </button>
+
+            </div>
+        </div>
+
+        <div class="flex gap-2 p-1.5 rounded-2xl glass-panel-strong w-fit mb-5">
+            <button id="tipCatBtn_all" onclick="switchTipsCategory('all')" class="nav-pill active px-4 py-2 rounded-xl text-xs font-extrabold">الكل</button>
+            <button id="tipCatBtn_cars" onclick="switchTipsCategory('cars')" class="nav-pill px-4 py-2 rounded-xl text-xs font-extrabold">نصائح السيارات</button>
+            <button id="tipCatBtn_realestate" onclick="switchTipsCategory('realestate')" class="nav-pill px-4 py-2 rounded-xl text-xs font-extrabold">نصائح العقارات</button>
+        </div>
+
+        <div id="tipsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- التذييل الزجاجي -->
+    <footer class="max-w-7xl mx-auto px-3 sm:px-6 pb-8">
+        <div class="glass-panel rounded-[2rem] p-5 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+                <div class="flex items-center gap-2.5 mb-2">
+                    <img id="footerLogoImg" src="sayarto123.png" data-alt-src="C:\Users\User\OneDrive\Desktop\sayarto\sayarto123.png" alt="Logo" class="w-9 h-9 rounded-xl object-cover bg-[#0f172a]" onerror="handleLogoError(this)">
+                    <div class="font-en font-extrabold text-lg sm:text-xl">SAYARTO <span class="text-[#c94717]">&</span> BAYTO</div>
+                </div>
+                <p id="footerTaglineDisplay" class="text-xs opacity-70 leading-relaxed">المنصة السورية الرائدة للربط المباشر بين البائع والمشتري في قطاع السيارات والعقارات تحت إشراف إداري كامل.</p>
+            </div>
+            <div>
+                <h4 class="text-sm font-extrabold mb-3">أرقام الواتساب المعتمدة</h4>
+                <div id="footerWhatsappList" class="space-y-2 text-xs"></div>
+            </div>
+            <div>
+                <h4 class="text-sm font-extrabold mb-3">صفحاتنا وقنواتنا الرسمية</h4>
+                <div id="socialLinksContainer" class="flex flex-wrap gap-2"></div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- نافذة تسجيل الدخول / إنشاء حساب / نسيت كلمة السر -->
+    <div id="userAuthModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div id="userAuthCard" class="glass-panel-strong auth-morph-card rounded-[2rem] max-w-md w-full p-6 my-8 border border-[#c94717]/30 relative overflow-hidden">
+            <div class="auth-glow-orb pointer-events-none"></div>
+
+            <div class="flex justify-between items-center mb-4 relative z-10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-[#0f172a] border border-[#c94717]/50 flex items-center justify-center font-en font-black text-xs text-[#c94717]">SB</div>
+                    <div>
+                        <h3 id="authModalHeading" class="text-base sm:text-lg font-black">تسجيل الدخول</h3>
+                        <p id="authModalSub" class="text-[11px] opacity-65">أهلاً بعودتك إلى سيارتو وبيتو</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('userAuthModal')" class="w-8 h-8 rounded-full nav-pill flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="flex gap-1.5 p-1 rounded-2xl glass-panel mb-4 text-xs font-extrabold relative z-10">
+                <button type="button" onclick="switchAuthTab('login')" id="authTabLogin" class="flex-1 py-2 rounded-xl nav-pill active">دخول</button>
+                <button type="button" onclick="switchAuthTab('register')" id="authTabRegister" class="flex-1 py-2 rounded-xl nav-pill">حساب جديد</button>
+            </div>
+
+            <form id="userLoginForm" onsubmit="handleUserLogin(event)" class="space-y-3 relative z-10 auth-step-panel">
+                <div>
+                    <label class="block text-[11px] font-bold opacity-75 mb-1">اسم المستخدم</label>
+                    <input type="text" id="login_username" required placeholder="أدخل اسم المستخدم" class="glass-input w-full">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold opacity-75 mb-1">كلمة السر</label>
+                    <div class="relative">
+                        <input type="password" id="login_password" required placeholder="••••••••" class="glass-input w-full pl-10">
+                        <button type="button" onclick="togglePasswordVisibility('login_password', 'login_pass_eye')" class="absolute left-3 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 text-xs">
+                            <i id="login_pass_eye" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" id="loginSubmitBtn" class="w-full brand-accent-bg font-extrabold py-3.5 rounded-2xl text-xs shadow-lg flex items-center justify-center gap-2 transition">
+                    <span>دخول إلى حسابي</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <button type="button" onclick="switchAuthTab('forgot')" class="w-full text-center text-xs font-bold text-[#c94717] pt-1">نسيت كلمة السر؟ تواصل عبر واتساب</button>
+            </form>
+
+            <form id="userRegisterForm" onsubmit="handleUserRegister(event)" class="hidden space-y-3 relative z-10 auth-step-panel">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <input type="text" id="reg_firstName" required placeholder="الاسم" class="glass-input w-full">
+                    <input type="text" id="reg_lastName" required placeholder="الكنية" class="glass-input w-full">
+                </div>
+                <input type="text" id="reg_username" required placeholder="اسم المستخدم (فريد غير مكرر)" class="glass-input w-full">
+                <div class="relative">
+                    <input type="password" id="reg_password" required placeholder="كلمة السر" class="glass-input w-full pl-10">
+                    <button type="button" onclick="togglePasswordVisibility('reg_password', 'reg_pass_eye')" class="absolute left-3 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 text-xs">
+                        <i id="reg_pass_eye" class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+                <input type="text" id="reg_phone" inputmode="numeric" oninput="enforceDigitsOnly(this)" required placeholder="رقم الهاتف" class="glass-input w-full font-en">
+                <input type="text" id="reg_address" required placeholder="المحافظة / العنوان" class="glass-input w-full">
+                <button type="submit" class="w-full brand-accent-bg font-extrabold py-3.5 rounded-2xl text-xs shadow-lg">إنشاء الحساب والدخول</button>
+            </form>
+
+            <div id="userForgotBox" class="hidden space-y-3 text-xs relative z-10 auth-step-panel">
+                <p class="opacity-80 leading-relaxed">أدخل اسم المستخدم أو رقم هاتفك للانتقال المباشر إلى واتساب الإدارة لاستعادة كلمة السر.</p>
+                <input type="text" id="forgot_identifier" placeholder="اسم المستخدم أو رقم الهاتف" class="glass-input w-full">
+                <button type="button" onclick="sendForgotPasswordWhatsapp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-2xl flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>تواصل عبر واتساب لاستعادة كلمة السر</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- صفحة/نافذة حساب المستخدم المنظمة (تفاصيل الحساب، نشاط الحساب مقسّم حسب الحالة، إدارة الإعلانات، تغيير كلمة السر، الإشعارات، تسجيل الخروج) -->
+    <div id="userProfileModal" class="hidden fixed inset-0 bg-black/65 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="glass-panel-strong auth-morph-card rounded-[2rem] max-w-4xl w-full p-5 sm:p-6 my-6 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3 pb-4 border-b border-black/10 dark:border-white/10">
+                <div>
+                    <h3 id="profileFullNameHeading" class="text-lg sm:text-xl font-black"></h3>
+                    <p id="profileUsernameSub" class="text-xs opacity-65 font-en mt-0.5"></p>
+                </div>
+                <div class="flex items-center gap-2">
+                    
+                    <button onclick="closeModal('userProfileModal')" class="w-9 h-9 rounded-full nav-pill flex items-center justify-center">✕</button>
+                </div>
+            </div>
+
+            <!-- أقسام صفحة الحساب -->
+            <div class="flex flex-wrap gap-1.5 p-1 rounded-2xl glass-panel text-xs font-extrabold">
+                <button type="button" id="profTab_details" onclick="switchUserProfileSection('details')" class="nav-pill active px-4 py-2 rounded-xl">تفاصيل الحساب</button>
+                <button type="button" id="profTab_activity" onclick="switchUserProfileSection('activity')" class="nav-pill px-4 py-2 rounded-xl">نشاط الحساب</button>
+                <button type="button" id="profTab_ads" onclick="switchUserProfileSection('ads')" class="nav-pill px-4 py-2 rounded-xl">إدارة الإعلانات</button>
+                <button type="button" id="profTab_security" onclick="switchUserProfileSection('security')" class="nav-pill px-4 py-2 rounded-xl">تغيير كلمة السر والإشعارات</button>
+            </div>
+
+            <!-- 1. تفاصيل الحساب (لا تظهر كلمة السر هنا إطلاقاً) -->
+            <div id="profSec_details" class="glass-panel p-4 sm:p-5 rounded-2xl space-y-3 auth-step-panel">
+                <h4 class="text-sm font-black text-[#c94717]">تفاصيل وتعديل بيانات الحساب</h4>
+                <form onsubmit="saveUserProfileDetails(event)" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold opacity-70 mb-1">الاسم</label>
+                            <input type="text" id="prof_firstName" required class="glass-input w-full">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold opacity-70 mb-1">الكنية</label>
+                            <input type="text" id="prof_lastName" required class="glass-input w-full">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold opacity-70 mb-1">اسم المستخدم</label>
+                            <input type="text" id="prof_username" required class="glass-input w-full">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold opacity-70 mb-1">رقم الهاتف</label>
+                            <input type="text" id="prof_phone" inputmode="numeric" oninput="enforceDigitsOnly(this)" required class="glass-input w-full font-en">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold opacity-70 mb-1">العنوان</label>
+                        <input type="text" id="prof_address" required class="glass-input w-full">
+                    </div>
+                    <button type="submit" class="brand-accent-bg font-extrabold px-6 py-2.5 rounded-2xl text-xs">حفظ تفاصيل الحساب</button>
+                </form>
+            </div>
+
+            <!-- 2. نشاط الحساب (الطلبات المعلقة، المقبولة، المرفوضة كل واحدة بخانة) -->
+            <div id="profSec_activity" class="hidden space-y-4 auth-step-panel text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="glass-panel p-3.5 rounded-2xl border border-amber-500/30 space-y-2">
+                        <div class="font-black text-amber-500 flex items-center justify-between">
+                            <span>الطلبات المعلقة</span>
+                            <span id="profPendingCount" class="font-en">0</span>
+                        </div>
+                        <div id="profPendingList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+                    </div>
+
+                    <div class="glass-panel p-3.5 rounded-2xl border border-emerald-500/30 space-y-2">
+                        <div class="font-black text-emerald-500 flex items-center justify-between">
+                            <span>الطلبات المقبولة</span>
+                            <span id="profApprovedCount" class="font-en">0</span>
+                        </div>
+                        <div id="profApprovedList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+                    </div>
+
+                    <div class="glass-panel p-3.5 rounded-2xl border border-rose-500/30 space-y-2">
+                        <div class="font-black text-rose-500 flex items-center justify-between">
+                            <span>الطلبات المرفوضة</span>
+                            <span id="profRejectedCount" class="font-en">0</span>
+                        </div>
+                        <div id="profRejectedList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. إدارة الإعلانات الخاصة بالمستخدم -->
+            <div id="profSec_ads" class="hidden glass-panel p-4 sm:p-5 rounded-2xl space-y-3 text-xs auth-step-panel">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-sm font-black text-[#c94717]">إدارة إعلاناتي</h4>
+                    <button type="button" onclick="closeModal('userProfileModal'); openPlaceAdModal();" class="brand-accent-bg px-3.5 py-1.5 rounded-full text-[11px] font-extrabold">+ إضافة إعلان جديد</button>
+                </div>
+                <div id="profUserAdsList" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
+            </div>
+
+            <!-- 4. تغيير كلمة السر والإشعارات -->
+            <div id="profSec_security" class="hidden glass-panel p-4 sm:p-5 rounded-2xl space-y-4 text-xs auth-step-panel">
+                <form onsubmit="saveUserPasswordAndNotifs(event)" class="space-y-3">
+                    <h4 class="text-sm font-black text-[#c94717]">تغيير كلمة سر الحساب</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold opacity-70 mb-1">كلمة السر الجديدة</label>
+                            <div class="relative">
+                                <input type="password" id="prof_newPassword" placeholder="أدخل كلمة السر الجديدة" class="glass-input w-full pl-10 font-en">
+                                <button type="button" onclick="togglePasswordVisibility('prof_newPassword', 'prof_new_pass_eye')" class="absolute left-3 top-1/2 -translate-y-1/2 opacity-75 hover:opacity-100 text-xs">
+                                    <i id="prof_new_pass_eye" class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold opacity-70 mb-1">تأكيد كلمة السر الجديدة</label>
+                            <input type="password" id="prof_confirmPassword" placeholder="أعد كتابة كلمة السر الجديدة" class="glass-input w-full font-en">
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <label class="flex items-center justify-between glass-panel-strong p-3.5 rounded-xl font-bold cursor-pointer border border-white/10">
+                            <span>تفعيل أو عدم تفعيل إشعارات الموقع</span>
+                            <input type="checkbox" id="prof_notifsEnabled" class="accent-[#c94717] w-4 h-4">
+                        </label>
+                    </div>
+
+                    <button type="submit" class="brand-accent-bg font-extrabold px-6 py-2.5 rounded-2xl text-xs">حفظ كلمة السر وإعدادات الإشعارات</button>
+                </form>
+            </div>
+
+            <!-- خيار تسجيل الخروج في أسفل الصفحة -->
+            <div class="pt-3 border-t border-black/10 dark:border-white/10 flex items-center justify-between">
+                <span class="text-[11px] opacity-65">إدارة جلسة الحساب الحالية</span>
+                <button type="button" onclick="logoutCurrentUser()" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-5 py-2 rounded-full text-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>تسجيل الخروج</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة طلب إضافة مهنة (شجرة الأب ← الابن ← الحفيد + المحافظة + حد الكتابة) -->
+    <div id="userServiceModal" class="hidden fixed inset-0 bg-black/55 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-panel-strong auth-morph-card rounded-[2rem] max-w-lg w-full p-6 my-8">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-black/10 dark:border-white/10">
+                <h3 class="text-lg font-black text-[#c94717]">طلب إضافة مهنة إلى الدليل</h3>
+                <button onclick="closeModal('userServiceModal')" class="w-8 h-8 rounded-full nav-pill flex items-center justify-center">✕</button>
+            </div>
+            <form onsubmit="submitUserServiceRequest(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">القسم الرئيسي</label>
+                    <select id="usr_srv_cat" onchange="populateServiceCascadeSelects('usr')" class="glass-input w-full">
+                        <option value="cars">مهن السيارات</option>
+                        <option value="realestate">مهن العقارات</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">الفئة (الابن)</label>
+                    <select id="usr_srv_parent" onchange="populateServiceChildSelect('usr')" class="glass-input w-full"></select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">الفرع</label>
+                    <select id="usr_srv_child" onchange="populateServiceGrandchildrenSelect('usr')" class="glass-input w-full"></select>
+                </div>
+                <div id="usr_srv_grandchildWrap">
+                    <label class="block text-xs font-extrabold mb-1">التخصص (الحفيد)</label>
+                    <select id="usr_srv_grandchild" class="glass-input w-full"></select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">اسم المهنة أو الورشة</label>
+                    <input type="text" id="usr_srv_name" required placeholder="مثال: ورشة الأمانة / صواجة الشهباء" class="glass-input w-full">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">المحافظة</label>
+                    <select id="usr_srv_gov" required class="glass-input w-full"></select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">العنوان بالتفصيل</label>
+                    <input type="text" id="usr_srv_city" required placeholder="الحي / الشارع / أقرب معلم" class="glass-input w-full">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">رقم التواصل</label>
+                    <input type="text" id="usr_srv_phone" inputmode="numeric" oninput="enforceDigitsOnly(this)" required placeholder="رقم الهاتف للتواصل" class="glass-input w-full font-en">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-extrabold">شرح عن المهنة</label>
+                        <span id="usr_srv_detailsCounter" class="text-[10px] font-en opacity-65">0 / 350</span>
+                    </div>
+                    <textarea id="usr_srv_details" rows="3" maxlength="350" oninput="updateCharCounter('usr_srv_details', 'usr_srv_detailsCounter', 350)" placeholder="نبذة مختصرة عن خدمات المهنة وخبرتها..." class="glass-input w-full"></textarea>
+                </div>
+
+                <button type="submit" class="w-full brand-accent-bg font-extrabold py-3 rounded-2xl text-xs shadow-lg">إرسال الطلب للإدارة</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة طلب إضافة نصيحة -->
+    <div id="userTipModal" class="hidden fixed inset-0 bg-black/55 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-panel-strong auth-morph-card rounded-[2rem] max-w-lg w-full p-6 my-8">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-black/10 dark:border-white/10">
+                <h3 class="text-lg font-black text-[#c94717]">طلب إضافة نصيحة</h3>
+                <button onclick="closeModal('userTipModal')" class="w-8 h-8 rounded-full nav-pill flex items-center justify-center">✕</button>
+            </div>
+            <form onsubmit="submitUserTip(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">القسم</label>
+                    <select id="user_tip_cat" class="glass-input w-full">
+                        <option value="cars">نصيحة سيارات</option>
+                        <option value="realestate">نصيحة عقارات</option>
+                    </select>
+                </div>
+                <input type="text" id="user_tip_title" required placeholder="عنوان النصيحة" class="glass-input w-full">
+                <textarea id="user_tip_body" required rows="4" placeholder="اكتب تفاصيل النصيحة بشكل واضح ومفيد..." class="glass-input w-full"></textarea>
+                <button type="submit" class="w-full brand-accent-bg font-extrabold py-3 rounded-2xl text-xs shadow-lg">إرسال النصيحة للإدارة</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة "ضع إعلانك هنا" -->
+    <div id="placeAdModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-panel-strong auth-morph-card rounded-[2rem] max-w-2xl w-full p-5 sm:p-6 my-8">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-black/10 dark:border-white/10">
+                <div>
+                    <h3 class="text-lg font-black text-[#c94717]">ضع إعلانك هنا</h3>
+                    <p class="text-xs opacity-65">اكتب تفاصيل إعلانك واختر الباقة والتكرار وطريقة الدفع</p>
+                </div>
+                <button onclick="closeModal('placeAdModal')" class="w-8 h-8 rounded-full nav-pill flex items-center justify-center">✕</button>
+            </div>
+
+            <form onsubmit="submitPaidPromoOrder(event)" class="space-y-3.5 max-h-[75vh] overflow-y-auto px-1">
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">تفاصيل الإعلان</label>
+                    <textarea id="promo_desc" required rows="3" placeholder="اكتب تفاصيل الإعلان كاملة هنا..." class="glass-input w-full"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold mb-1">الباقة (المدة والسعر)</label>
+                        <select id="promo_duration" onchange="updatePromoPricePreview()" class="glass-input w-full"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold mb-1">تكرار الظهور بين الإعلانات</label>
+                        <select id="promo_repeat" onchange="updatePromoPricePreview()" class="glass-input w-full">
+                            <option value="0">بدون تكرار (مرة واحدة)</option>
+                            <option value="1">تكرار إضافي (مرتان في الدورة)</option>
+                            <option value="2">تكرار مضاعف (3 مرات في الدورة)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                    <div>
+                        <label class="block text-xs font-extrabold mb-1">طريقة الدفع</label>
+                        <select id="promo_paymentMethod" onchange="updatePaymentQrBox()" class="glass-input w-full"></select>
+                    </div>
+                    <div class="glass-panel p-3 rounded-2xl flex items-center justify-between text-xs font-extrabold">
+                        <span>السعر الإجمالي:</span>
+                        <span id="promoCalculatedPrice" class="text-base font-en text-[#c94717]">$0</span>
+                    </div>
+                </div>
+
+                <div id="shamcashQrBox" class="glass-panel p-4 rounded-2xl border border-[#c94717]/30 flex flex-col sm:flex-row items-center gap-4">
+                    <img id="shamcashQrImg" src="" alt="ShamCash QR" class="w-28 h-28 rounded-xl bg-white p-1.5 shrink-0">
+                    <div class="text-xs space-y-1 flex-1 w-full">
+                        <div class="font-black text-[#c94717]">الدفع عبر شام كاش (ShamCash)</div>
+                        <div class="opacity-80">امسح رمز QR أو حوّل إلى: <strong id="shamcashAccountDisplay" class="font-en"></strong></div>
+                        <input type="text" id="promo_txRef" placeholder="رقم عملية التحويل (اختياري)" class="glass-input w-full mt-2">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold mb-1">صورة الإعلان</label>
+                        <input type="file" id="promo_imageFile" accept="image/*" required onchange="handleFileToDataUrl(this, 'promo_imageData')" class="glass-input w-full text-xs">
+                        <input type="hidden" id="promo_imageData">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold mb-1">رابط أو رقم عند النقر <span class="opacity-60 font-normal">(اختياري)</span></label>
+                        <input type="text" id="promo_targetLink" placeholder="رابط موقع أو رقم هاتف (اختياري)" class="glass-input w-full">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold mb-1">الاسم</label>
+                        <input type="text" id="promo_contactName" required placeholder="الاسم الكامل" class="glass-input w-full">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold mb-1">رقم الهاتف</label>
+                        <input type="text" id="promo_contactPhone" inputmode="numeric" oninput="enforceDigitsOnly(this)" required placeholder="أرقام فقط" class="glass-input w-full font-en">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full brand-accent-bg font-extrabold py-3.5 rounded-2xl text-xs shadow-lg">
+                    إرسال طلب الإعلان وتأكيد الدفع
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة عرض (نظام النشر مع العمولة وأجور النشر بالمدة والسعر + المحافظة + عداد السيارة KM/mile) -->
+    <div id="addListingModal" class="hidden fixed inset-0 bg-black/55 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="glass-panel-strong auth-morph-card rounded-[2rem] max-w-2xl w-full p-5 sm:p-6 my-8">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-black/10 dark:border-white/10">
+                <h3 class="text-lg font-black">استمارة إضافة عرض</h3>
+                <button onclick="closeModal('addListingModal')" class="w-8 h-8 rounded-full nav-pill flex items-center justify-center">✕</button>
+            </div>
+            <form onsubmit="submitNewListing(event)" class="space-y-3.5 max-h-[75vh] overflow-y-auto px-1">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold mb-1">القسم</label>
+                        <select id="add_category" onchange="toggleAddFormFields()" class="glass-input w-full">
+                            <option value="cars">سيارات</option>
+                            <option value="realestate">عقارات</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold mb-1">المحافظة</label>
+                        <select id="add_governorate" required class="glass-input w-full"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold mb-1">نظام النشر</label>
+                        <select id="add_publishMode" onchange="toggleListingFeePaymentBox()" class="glass-input w-full border-[#c94717]/50">
+                            <option value="commission">عمولة</option>
+                            <option value="fee">أجور نشر</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- توضيح العمولة أو أجور النشر بالمدة والسعر المحدد من الإدارة -->
+                <div id="addPublishInfoBanner" class="glass-panel p-3 rounded-2xl border border-[#c94717]/30 text-xs space-y-2"></div>
+
+                <!-- خيارات أجور النشر بالمدة والدفع -->
+                <div id="addFeePaymentBox" class="hidden glass-panel p-3.5 rounded-2xl border border-[#c94717]/35 space-y-3">
+                    <div class="text-xs font-black text-[#c94717]">مدة أجور النشر وطريقة الدفع</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-extrabold mb-1">مدة النشر (بالأيام)</label>
+                            <select id="add_feeDays" onchange="updateAddFeePaymentDetails()" class="glass-input w-full text-xs"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold mb-1">طريقة الدفع</label>
+                            <select id="add_feePaymentMethod" onchange="updateAddFeePaymentDetails()" class="glass-input w-full text-xs"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold mb-1">رقم التحويل / ملاحظة (اختياري)</label>
+                            <input type="text" id="add_feeTxRef" placeholder="رقم العملية أو ملاحظة..." class="glass-input w-full text-xs">
+                        </div>
+                    </div>
+                    <div id="addFeeShamcashInfo" class="hidden glass-panel-strong p-3 rounded-xl flex items-center gap-3 text-xs">
+                        <img id="addFeeShamcashQr" src="" alt="QR" class="w-20 h-20 rounded-xl bg-white p-1 shrink-0">
+                        <div class="space-y-1">
+                            <div class="font-black text-[#c94717]">بيانات شام كاش</div>
+                            <div class="opacity-80">الحساب / الرقم: <strong id="addFeeShamcashAcc" class="font-en"></strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold mb-1">عنوان العرض</label>
+                        <input type="text" id="add_title" required placeholder="مثال: كيا سيراتو 2018 / شقة 150م" class="glass-input w-full">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold mb-1">السعر المطلوب ($)</label>
+                        <input type="number" id="add_price" required placeholder="السعر ($)" class="glass-input w-full font-en">
+                    </div>
+                </div>
+
+                <!-- عداد السيارة (يظهر عند اختيار قسم السيارات: KM أو mile + رقم إجباري) -->
+                <div id="addCarMileageBox" class="glass-panel p-3 rounded-2xl border border-[#c94717]/25">
+                    <label class="block text-xs font-extrabold mb-1.5">عداد السيارة <span class="text-[#c94717]">*</span></label>
+                    <div class="flex gap-2">
+                        <select id="add_mileageUnit" class="glass-input w-28 font-en text-xs">
+                            <option value="KM">KM</option>
+                            <option value="mile">mile</option>
+                        </select>
+                        <input type="number" id="add_mileageValue" min="0" placeholder="أدخل رقم العداد..." class="glass-input flex-1 font-en text-xs">
+                    </div>
+                </div>
+
+                <!-- حقول تفاصيل العرض الديناميكية -->
+                <div id="addDynamicCustomFields" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-2xl glass-panel border border-[#c94717]/20"></div>
+
+                <!-- رفع حتى 10 صور -->
+                <div class="glass-panel p-3.5 rounded-2xl space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="text-xs font-extrabold">صور العرض (من 1 وحتى 10 صور كحد أقصى)</label>
+                        <span id="addImagesCountBadge" class="text-[11px] font-bold text-[#c94717]">0 / 10 صور</span>
+                    </div>
+                    <input type="file" id="add_imagesInput" accept="image/*" multiple onchange="handleUserListingImagesUpload(this)" class="glass-input w-full text-xs">
+                    <div id="addImagesPreviewGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">تفاصيل ومواصفات إضافية</label>
+                    <textarea id="add_desc" rows="2" placeholder="اكتب كافة المواصفات الإضافية هنا..." class="glass-input w-full"></textarea>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-[#c94717]/10 border border-[#c94717]/30">
+                    <div class="text-xs font-extrabold text-[#c94717] mb-2"><i class="fa-solid fa-lock ml-1"></i> بيانات المالك (سرية للإدارة فقط)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" id="add_ownerName" required placeholder="اسم المالك الثلاثي" class="glass-input">
+                        <input type="text" id="add_ownerPhone" inputmode="numeric" oninput="enforceDigitsOnly(this)" required placeholder="رقم واتساب المالك (أرقام فقط)" class="glass-input font-en">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full brand-accent-bg font-extrabold py-3.5 rounded-2xl shadow-lg text-xs transition">
+                    إرسال الطلب إلى الإدارة للموافقة
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة التفاصيل -->
+    <div id="detailsModal" class="hidden fixed inset-0 bg-black/65 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div id="detailsModalContent" class="glass-panel-strong auth-morph-card rounded-[2rem] max-w-3xl w-full overflow-hidden my-8"></div>
+    </div>
+
+    <!-- عارض الصور المكبر -->
+    <div id="imageLightboxModal" onclick="closeModal('imageLightboxModal')" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[120] flex items-center justify-center p-4">
+        <button type="button" onclick="closeModal('imageLightboxModal')" class="absolute top-4 left-4 w-10 h-10 rounded-full bg-white/15 text-white font-black flex items-center justify-center">✕</button>
+        <img id="lightboxPreviewImg" src="" alt="معاينة مكبرة" onclick="event.stopPropagation()" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl border border-white/20">
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
