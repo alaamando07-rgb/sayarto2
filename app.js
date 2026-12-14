@@ -1,21 +1,4 @@
 // ==========================================
-// 0. ربط Firebase Firestore لمشروع sayarto2
-// ==========================================
-const firebaseConfig = {
-  apiKey: "AIzaSyACf1t3I0vpL4Ktn2QS6ccWL7Z4wwGmuFY",
-  authDomain: "sayarto2.firebaseapp.com",
-  projectId: "sayarto2",
-  storageBucket: "sayarto2.firebasestorage.app",
-  messagingSenderId: "962381873769",
-  appId: "1:962381873769:web:18847772fe39b3648c18f8",
-  measurementId: "G-1YT0XRPNMQ"
-};
-
-if (typeof firebase !== "undefined" && !firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
-}
-const firestoreDB = typeof firebase !== "undefined" ? firebase.firestore() : null;
-// ==========================================
 // 1. إدارة المظهر الفاتح والداكن + اللوغو + تكبير الصور
 // ==========================================
 function applySavedTheme() {
@@ -306,7 +289,16 @@ function getDB() {
 }
 
 function saveDB(db) {
-    localStorage.setItem("sayarto_bayto_v8_clean", JSON.stringify(db));
+    try {
+        localStorage.setItem("sayarto_bayto_v8_clean", JSON.stringify(db));
+    } catch (e) {
+        console.warn("localStorage limit reached:", e);
+    }
+    if (CLOUD_DOC_REF) {
+        CLOUD_DOC_REF.set(JSON.parse(JSON.stringify(db))).catch(err => {
+            console.error("Firestore save error:", err);
+        });
+    }
 }
 
 function nowStamp() {
@@ -600,6 +592,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (document.getElementById("heroMediaFrame")) {
         syncExpiredAdsState();
         initUserFrontend();
+        
         openListingFromUrlQueryIfPresent();
         adExpiryTickerInterval = setInterval(() => {
             const changed = syncExpiredAdsState();
@@ -4933,3 +4926,46 @@ function escapeHtml(value) {
 function escapeAttr(str) {
     return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
+function startCloudSync() {
+    const ref = typeof CLOUD_DOC_REF !== "undefined"
+        ? CLOUD_DOC_REF
+        : (typeof firestoreDB !== "undefined" && firestoreDB ? firestoreDB.collection("sayarto2_store").doc("main_db") : null);
+    if (!ref) return;
+
+    ref.get().then(doc => {
+        if (doc.exists && doc.data()) {
+            localStorage.setItem("sayarto_bayto_v8_clean", JSON.stringify(doc.data()));
+            refreshUIOnCloudUpdate();
+        } else {
+            ref.set(JSON.parse(JSON.stringify(getDB()))).catch(() => {});
+        }
+    }).catch(err => console.error("Firestore initial fetch error:", err));
+
+    ref.onSnapshot(doc => {
+        if (!doc.exists || !doc.data()) return;
+        const cloudJson = JSON.stringify(doc.data());
+        const localJson = localStorage.getItem("sayarto_bayto_v8_clean");
+        if (cloudJson !== localJson) {
+            localStorage.setItem("sayarto_bayto_v8_clean", cloudJson);
+            refreshUIOnCloudUpdate();
+        }
+    });
+}
+
+function refreshUIOnCloudUpdate() {
+    if (typeof applySiteLogos === "function") applySiteLogos();
+    if (document.getElementById("heroMediaFrame")) {
+        if (typeof renderUserHeaderAccount === "function") renderUserHeaderAccount();
+        if (typeof renderUserNotifications === "function") renderUserNotifications();
+        if (typeof renderAdRectangleShowcase === "function") renderAdRectangleShowcase();
+        if (typeof renderListings === "function") renderListings();
+        if (typeof renderServicesAndTips === "function") renderServicesAndTips();
+    }
+    if (typeof loggedindex !== "undefined" && loggedindex && typeof renderindexDashboard === "function") {
+        renderindexDashboard();
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    startCloudSync();
+});
