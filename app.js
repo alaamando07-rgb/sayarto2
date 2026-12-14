@@ -294,10 +294,19 @@ function saveDB(db) {
     } catch (e) {
         console.warn("localStorage limit reached:", e);
     }
-    if (CLOUD_DOC_REF) {
-        CLOUD_DOC_REF.set(JSON.parse(JSON.stringify(db))).catch(err => {
-            console.error("Firestore save error:", err);
-        });
+    try {
+        const ref = (typeof CLOUD_DOC_REF !== "undefined" && CLOUD_DOC_REF)
+            ? CLOUD_DOC_REF
+            : ((typeof firestoreDB !== "undefined" && firestoreDB)
+                ? firestoreDB.collection("sayarto2_store").doc("main_db")
+                : null);
+        if (ref) {
+            ref.set(JSON.parse(JSON.stringify(db))).catch(err => {
+                console.error("Firestore save error:", err);
+            });
+        }
+    } catch (err) {
+        console.error("Cloud sync error:", err);
     }
 }
 
